@@ -28,12 +28,8 @@ class Settings:
         self.alien_h = 60
         self.alien_speed = 1.0
         self.fleet_drop_speed = 20
-        self.fleet_direction = 1  # vertical direction (1 = down, -1 = up)
-        #self.alien_file = Path.cwd() /  C:\Users\Floriane Nsangou\Desktop\alien_invasion_modular\Assets\images\ufo_alien_enemy_game_charcacter
-        #self.alien_file = Path(r"C:\Users\Floriane Nsangou\Desktop\alien_invasion_modular\Assets\images\ufo_alien_enemy_game_charcacter.png")
+        self.fleet_direction = 1  
         self.alien_file = Path.cwd() / "Assets/images/ufo_enemy_game_character.png"
-
-
 
         # Background
         self.bg_file = Path.cwd() / "Assets/images/Starbasesnow.png"
@@ -41,3 +37,13 @@ class Settings:
         # Sounds
         self.laser_sound = Path.cwd() / "Assets/sound/laser.mp3"
         self.impact_sound = Path.cwd() / "Assets/sound/impactSound.mp3"
+
+        # Play Button
+        self.button_w = 200
+        self.button_h = 50
+        self.button_color = (0, 135, 50)
+        self.text_color = (255, 255, 255)
+        self.button_font_size = 48
+
+        # Font
+        self.font_file = Path.cwd() / "Fonts" / "Silkscreen" / "Silkscreen_Bold.ttf"
