@@ -6,8 +6,10 @@ from ship import Ship
 from arsenal import Arsenal
 from alien_fleet import AlienFleet
 from button import Button
+from scoreboard import Scoreboard  # new HUD
 
 class AlienInvasion:
+    """Main game class with scoreboard HUD (style B)."""
     def __init__(self):
         pygame.init()
         self.settings = Settings()
@@ -18,20 +20,30 @@ class AlienInvasion:
         self.screen = pygame.display.set_mode((self.settings.screen_w, self.settings.screen_h))
         pygame.display.set_caption(self.settings.name)
 
+        # Background with fallback surface
         try:
             self.bg = pygame.image.load(str(self.settings.bg_file))
             self.bg = pygame.transform.scale(self.bg, (self.settings.screen_w, self.settings.screen_h))
-        except FileNotFoundError:
+        except Exception:
             self.bg = pygame.Surface((self.settings.screen_w, self.settings.screen_h))
             self.bg.fill((0, 0, 0))
 
-        pygame.mixer.init()
-        self.laser_sound = pygame.mixer.Sound(str(self.settings.laser_sound))
-        self.impact_sound = pygame.mixer.Sound(str(self.settings.impact_sound))
+        # Sounds (wrap in try so missing sound files don't crash)
+        try:
+            pygame.mixer.init()
+            self.laser_sound = pygame.mixer.Sound(str(self.settings.laser_sound))
+            self.impact_sound = pygame.mixer.Sound(str(self.settings.impact_sound))
+        except Exception:
+            self.laser_sound = None
+            self.impact_sound = None
 
+        # Game objects
         self.ship = Ship(self, Arsenal(self))
         self.alien_fleet = AlienFleet(self)
         self.play_button = Button(self, "Play")
+
+        # HUD
+        self.scoreboard = Scoreboard(self)
 
         self.clock = pygame.time.Clock()
         self.game_active = False
@@ -60,7 +72,8 @@ class AlienInvasion:
                 elif event.key == pygame.K_DOWN:
                     self.ship.moving_down = True
                 elif event.key == pygame.K_SPACE and self.ship.fire():
-                    self.laser_sound.play()
+                    if self.laser_sound:
+                        self.laser_sound.play()
                 elif event.key == pygame.K_q:
                     pygame.quit()
                     sys.exit()
@@ -80,23 +93,28 @@ class AlienInvasion:
         pygame.mouse.set_visible(False)
 
     def _check_collisions(self):
-        if self.ship.check_collisions(self.alien_fleet.fleet) or self.alien_fleet.check_fleet_bottom():
+        # Ship hit or aliens pass to ship side
+        if self.ship.check_collisions(self.alien_fleet.fleet) or self.alien_fleet.check_pass_ship() or self.alien_fleet.check_fleet_bottom():
             self._reset_level()
 
         collisions = self.alien_fleet.check_collisions(self.ship.arsenal.arsenal)
         if collisions:
-            self.impact_sound.play()
+            if self.impact_sound:
+                self.impact_sound.play()
             self.game_stats.update_score(collisions)
 
+        # If all destroyed -> new level
         if len(self.alien_fleet.fleet) == 0:
             self._new_level()
 
     def _reset_level(self):
         self.game_stats.ships_left -= 1
         if self.game_stats.ships_left <= 0:
+            # Game over
             self.game_active = False
             pygame.mouse.set_visible(True)
             return
+        # Reset positions and bullets
         self.ship._center_ship()
         self.ship.arsenal.arsenal.empty()
         self.alien_fleet.create_fleet()
@@ -112,6 +130,8 @@ class AlienInvasion:
         self.screen.blit(self.bg, (0, 0))
         self.ship.draw()
         self.alien_fleet.draw()
+        # HUD: Score + Level left; High score centered
+        self.scoreboard.draw()
         if not self.game_active:
             self.play_button.draw_button()
         pygame.display.flip()

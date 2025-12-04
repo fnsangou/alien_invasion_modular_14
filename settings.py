@@ -43,8 +43,12 @@ class Settings:
         self.text_color = (255, 255, 255)
         self.button_font_size = 48
 
-        # --- Font ---
+        # --- Font (Silkscreen chosen) ---
+        # Ensure this file exists in your project for the chosen look.
         self.font_file = Path.cwd() / "Fonts/Silkscreen/Silkscreen_Bold.ttf"
+
+        # --- Persistence ---
+        self.score_file = Path.cwd() / "score.json"
 
         # --- Difficulty scaling ---
         self.speedup_scale = 1.1
