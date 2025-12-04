@@ -1,4 +1,3 @@
-
 import pygame
 from pygame.sprite import Sprite
 
@@ -11,7 +10,7 @@ class Bullet(Sprite):
 
         self.image = pygame.image.load(str(self.settings.bullet_file))
         self.image = pygame.transform.scale(self.image, (self.settings.bullet_w, self.settings.bullet_h))
-        self.image = pygame.transform.rotate(self.image, -90)  # point right
+        self.image = pygame.transform.rotate(self.image, -90)
 
         self.rect = self.image.get_rect()
         self.rect.midright = self.ship.rect.midright

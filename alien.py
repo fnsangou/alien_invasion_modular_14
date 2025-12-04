@@ -1,6 +1,4 @@
 
-
-
 import pygame
 from pygame.sprite import Sprite
 
@@ -21,14 +19,11 @@ class Alien(Sprite):
         self.x = float(self.rect.x)
         self.y = float(self.rect.y)
 
-        # vertical movement direction
-        self.direction = 1  # 1 = down, -1 = up
+        self.direction = 1  # vertical movement: 1=down, -1=up
 
     def update(self):
-        # move vertically
-        self.y += self.settings.alien_speed * self.direction
+        self.y += self.settings.fleet_speed * self.direction
         self.rect.y = self.y
-        # horizontal movement handled separately when bouncing
         self.x = float(self.rect.x)
 
     def check_edges(self):
